@@ -95,7 +95,7 @@ fi
 ###############################################################################
 debug "Installing Rust toolchain for clodpod user..."
 sudo mkdir -p /Users/clodpod
-RUSTUP_HOME=/Users/clodpod/.rustup CARGO_HOME=/Users/clodpod/.cargo \
+sudo RUSTUP_HOME=/Users/clodpod/.rustup CARGO_HOME=/Users/clodpod/.cargo \
     bash -c 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
 
 
