@@ -81,6 +81,7 @@ BrewApps+=(sd)                  # better sed
 BrewApps+=(shellcheck)          # lint for bash
 BrewApps+=(uv)                  # python package manager
 BrewApps+=(wget)                # curl with different defaults
+BrewApps+=(tmux)
 
 debug "Installing ${BrewApps[*]}..."
 if [[ "$VERBOSE" -lt 3 ]]; then

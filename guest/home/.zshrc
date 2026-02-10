@@ -77,9 +77,9 @@ export PATH
 # so we can use the simpler/easier/better homebrew ln tool
 LN="$(brew --prefix)/opt/coreutils/libexec/gnubin/ln"
 if [[ -x "$LN" ]]; then
-    mkdir -p "/Users/clodpod/projects"
+    mkdir -p "/Users/clodpod/dev"
     fd -t d --max-depth 1 . "/Volumes/My Shared Files" -0 | \
-        xargs -0 "$LN" -sf --target "/Users/clodpod/projects"
+        xargs -0 "$LN" -sf --target "/Users/clodpod/dev"
 fi
 
 
@@ -93,7 +93,7 @@ fi
 # Set active project
 ###############################################################################
 PROJECT="${PROJECT:-project}"
-PROJECT_DIR="$HOME/projects/$PROJECT"
+PROJECT_DIR="$HOME/dev/$PROJECT"
 if [[ -d "$PROJECT_DIR" ]]; then
     cd "$PROJECT_DIR"
     # If INITIAL_DIR is set, navigate to the subdirectory within the project
