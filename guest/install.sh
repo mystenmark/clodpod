@@ -63,6 +63,7 @@ fi
 BrewApps=()
 BrewApps+=(bash)                # replace OSX bash 3.2 with something modern
 BrewApps+=(bat)                 # better cat
+BrewApps+=(cmake)               # needed for building C/C++ deps (e.g. RocksDB)
 BrewApps+=(coreutils)           # replace old BSD command-line tools with GNU
 BrewApps+=(eza)                 # better ls
 BrewApps+=(fd)                  # better than unix `find`
@@ -87,6 +88,15 @@ if [[ "$VERBOSE" -lt 3 ]]; then
 else
     brew install "${BrewApps[@]}"
 fi
+
+
+###############################################################################
+# Install Rust toolchain
+###############################################################################
+debug "Installing Rust toolchain for clodpod user..."
+sudo mkdir -p /Users/clodpod
+RUSTUP_HOME=/Users/clodpod/.rustup CARGO_HOME=/Users/clodpod/.cargo \
+    bash -c 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
 
 
 ###############################################################################
@@ -166,6 +176,13 @@ sudo dseditgroup -o edit -a clodpod -t user admin
 # Now add only to the SSH access group (required for SSH login)
 # do not use sudo dscl; it creates duplicate entries when run more than once
 sudo dseditgroup -o edit -a clodpod -t user com.apple.access_ssh
+
+
+###############################################################################
+# Give clodpod ownership of Rust toolchain
+###############################################################################
+debug "Setting ownership of Rust toolchain..."
+sudo chown -R clodpod:clodpod /Users/clodpod/.rustup /Users/clodpod/.cargo
 
 
 ###############################################################################
