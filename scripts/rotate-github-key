@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Generate or rotate the GitHub SSH key used inside ClodPod VMs
+set -Eeuo pipefail
+trap 'echo "${BASH_SOURCE[0]}: line $LINENO: $BASH_COMMAND: exitcode $?"' ERR
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
+
+KEYFILE="$HOME/.ssh/id_ed25519_clodpod_github"
+
+# Function to display usage
+show_usage() {
+    cat << EOF
+Usage: rotate-github-key
+
+Generate or rotate the GitHub SSH key for ClodPod VMs.
+
+The key is stored at:
+  $KEYFILE
+
+After running this script:
+  1. Add the public key to your GitHub account (Settings > SSH Keys)
+  2. Run 'clod --rebuild-dst' so the new key is deployed into the VM
+
+Options:
+  -h, --help  Show this help message and exit
+EOF
+}
+
+# Check for help flag
+if [[ "${1:-}" == "-h" ]] || [[ "${1:-}" == "--help" ]]; then
+    show_usage
+    exit 0
+fi
+
+if [[ -f "$KEYFILE" ]]; then
+    echo "Existing key found at $KEYFILE"
+    read -p "Replace it? (y/N) " -n 1 -r response
+    echo
+    [[ "$response" =~ ^[Yy]$ ]] || exit 0
+    rm -f "$KEYFILE" "$KEYFILE.pub"
+fi
+
+mkdir -p "$(dirname "$KEYFILE")"
+ssh-keygen -t ed25519 \
+    -f "$KEYFILE" \
+    -N "" \
+    -q \
+    -C "clodpod-github-${USER}@${HOSTNAME}"
+
+echo ""
+echo "Key generated at $KEYFILE"
+echo ""
+echo "Public key:"
+echo "---"
+cat "$KEYFILE.pub"
+echo "---"
+echo ""
+echo "Next steps:"
+echo "  1. Add the public key above to GitHub (Settings > SSH and GPG Keys)"
+echo "  2. Run 'clod --rebuild-dst' to deploy the key into your VM"

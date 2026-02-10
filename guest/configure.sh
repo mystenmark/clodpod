@@ -64,6 +64,9 @@ sudo chmod 700 "/Users/clodpod/.ssh"
 if [[ -f "/Users/clodpod/authorized_keys" ]]; then
     sudo chmod 600 "/Users/clodpod/authorized_keys"
 fi
+if [[ -f "/Users/clodpod/.ssh/config" ]]; then
+    sudo chmod 600 "/Users/clodpod/.ssh/config"
+fi
 if [[ -f "/Users/clodpod/.ssh/id_ed25519" ]]; then
     sudo chmod 600 "/Users/clodpod/.ssh/id_ed25519"
 fi

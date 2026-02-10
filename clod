@@ -565,6 +565,17 @@ if [[ ! -f "$SSH_KEYFILE_PRIV" ]] || [[ ! -f "$SSH_KEYFILE_PUB" ]]; then
     REBUILD_DST=true
 fi
 
+# Check for GitHub SSH key
+GITHUB_KEYFILE="$SSH_DIR/id_ed25519_clodpod_github"
+if [[ ! -f "$GITHUB_KEYFILE" ]]; then
+    warn "No GitHub SSH key found. Run 'scripts/rotate-github-key' to create one."
+elif [[ "$(uname)" == "Darwin" ]]; then
+    KEY_AGE_DAYS=$(( ( $(date +%s) - $(stat -f %m "$GITHUB_KEYFILE") ) / 86400 ))
+    if [[ "$KEY_AGE_DAYS" -ge 30 ]]; then
+        warn "GitHub SSH key is ${KEY_AGE_DAYS} days old. Run 'scripts/rotate-github-key' to rotate it."
+    fi
+fi
+
 
 ###############################################################################
 # Download MACOS image
@@ -621,6 +632,12 @@ if [[ "${REBUILD_DST:-}" != "" ]]; then
     mkdir -p "$(dirname "$GUEST_AUTHORIZED_KEYS")"
     cp "$SSH_KEYFILE_PUB" "$GUEST_AUTHORIZED_KEYS"
     chmod 600 "$GUEST_AUTHORIZED_KEYS"
+
+    # Deploy GitHub SSH key into the VM
+    if [[ -f "$GITHUB_KEYFILE" ]]; then
+        cp "$GITHUB_KEYFILE" "$WORKSPACE/guest/home/.ssh/id_ed25519"
+        cp "$GITHUB_KEYFILE.pub" "$WORKSPACE/guest/home/.ssh/id_ed25519.pub"
+    fi
 fi
 
 

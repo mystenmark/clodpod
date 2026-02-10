@@ -16,6 +16,8 @@ xcschememanagement.plist
 # Dynamically created files that shouldn't be committed
 guest/home/.gitconfig
 guest/home/.ssh/authorized_keys
+guest/home/.ssh/id_ed25519
+guest/home/.ssh/id_ed25519.pub
 
 # User directory for storing files that are not committed
 guest/home/user/
